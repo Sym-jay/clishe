@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Changed
+- Phrases with "jump to" (like "go to") and filler words such as
+  "including" and "ones" now find their command: "jump to my home
+  directory" gives `cd ~`, and "i want to see the files including hidden
+  ones" gives `ls -la` instead of a `du` example.
+- The match evaluation has 20 more real-world phrasings. Thanks to
+  @cisheengai.
+
 ## 0.17.0 (2026-11-23)
 
 ### Added
