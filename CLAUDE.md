@@ -198,6 +198,7 @@ fish tests/test_fish_bind.fish             # the fish Ctrl+G binding
   `python tests/match_eval.py` scores matching on ~420 real phrasings (right,
   wrong, missed); `tests/test_match_eval.py` fails if it gets worse. Add
   phrasings to `tests/match_eval.json` when you add phrases or synonyms.
+  `--held-out` scores `tests/match_heldout.json`, which is never tuned against.
 - **Plain mode:** never print symbols directly; use `$ICON_TIP`,
   `$ICON_WARN`, `$ICON_OK`, `$ICON_NOTE`, `$ICON_FAIL`, `$ICON_BULLET`,
   `$ICON_CHEER` (set in `set_symbols`).
