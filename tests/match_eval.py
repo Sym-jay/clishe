@@ -11,6 +11,11 @@ Every result is one of:
           have said nothing). The number that matters most.
 - missed: nothing, when there was a right answer. Annoying, not harmful.
 
+tests/match_heldout.json is a second set that is never tuned against, for an
+honest score: run `python tests/match_eval.py --held-out`, and don't add
+synonyms or phrases to fix what it shows. Once it has been tuned against,
+move its phrases to match_eval.json and write a new set before scoring.
+
 Run `python tests/match_eval.py` for the full report;
 tests/test_match_eval.py keeps the numbers from getting worse.
 """
@@ -26,10 +31,11 @@ import tldr  # noqa: E402
 from clishe_brain import ClisheBrain  # noqa: E402
 
 CASES_FILE = Path(__file__).resolve().parent / "match_eval.json"
+HELDOUT_FILE = CASES_FILE.with_name("match_heldout.json")
 
 
-def load_cases():
-    return json.loads(CASES_FILE.read_text(encoding="utf-8"))
+def load_cases(path=CASES_FILE):
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def fake_linux_machine():
@@ -83,7 +89,8 @@ def evaluate(cases=None):
 
 
 def main():
-    counts, rows = evaluate()
+    held_out = "--held-out" in sys.argv[1:]
+    counts, rows = evaluate(load_cases(HELDOUT_FILE) if held_out else None)
     total = len(rows)
     for verdict in ("wrong", "missed"):
         picked = [r for r in rows if r[3] == verdict]
