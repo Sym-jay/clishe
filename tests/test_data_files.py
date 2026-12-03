@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT))
 
 from clishe_brain import normalize_phrase  # noqa: E402
 
-SEED = json.loads((ROOT / "seed_kb.json").read_text())
+SEED = json.loads((ROOT / "seed_kb.json").read_text(encoding="utf-8"))
 
 # Same rule as RE_PLACEHOLDER in clishe.sh.
 PLACEHOLDER = re.compile(r"<([a-z]+( [a-z]+)*)>")
@@ -58,13 +58,13 @@ def test_data_files_keep_their_layout(name):
 
 
 def test_error_patterns_are_well_formed():
-    patterns = json.loads((ROOT / "error_patterns.json").read_text())
+    patterns = json.loads((ROOT / "error_patterns.json").read_text(encoding="utf-8"))
     for entry in patterns:
         assert entry["match"] and entry["hint"]
 
 
 def test_command_dictionary_is_well_formed():
-    dictionary = json.loads((ROOT / "command_dictionary.json").read_text())
+    dictionary = json.loads((ROOT / "command_dictionary.json").read_text(encoding="utf-8"))
     for name, entry in dictionary.items():
         assert entry.get("summary"), name
         assert isinstance(entry.get("flags", {}), dict), name
@@ -82,7 +82,7 @@ def test_version_matches_between_script_pyproject_and_man_page():
 
 def _shell_help_block(name):
     """The text of a `cat <<'EOF'` help function in clishe.sh, e.g. usage."""
-    script = (ROOT / "clishe.sh").read_text()
+    script = (ROOT / "clishe.sh").read_text(encoding="utf-8")
     block = re.search(rf"^{name}\(\) \{{\n(.*?)^\}}", script, re.S | re.M)
     assert block, f"no {name}() in clishe.sh"
     return block.group(1)
@@ -103,7 +103,7 @@ def test_every_file_clishe_needs_is_packaged():
     # install.sh is the from-git installer: it clones the repo, so it is run
     # from a checkout and is not part of the installed package.
     known_exceptions = {"install.sh"}
-    pyproject = (ROOT / "pyproject.toml").read_text()
+    pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     globs = re.search(r"^clishe = \[(.*?)\]", pyproject, re.S | re.M).group(1)
     patterns = [p.strip().strip('"') for p in globs.split(",")]
 
@@ -120,7 +120,7 @@ def test_every_file_clishe_needs_is_packaged():
 def test_the_aur_package_installs_what_pyproject_ships():
     """The PKGBUILD keeps its own copy of the file list; it must not fall
     behind the pip package."""
-    pkbuild = (ROOT / "packaging" / "aur" / "PKGBUILD").read_text()
+    pkbuild = (ROOT / "packaging" / "aur" / "PKGBUILD").read_text(encoding="utf-8")
     # clishe-bind.* covers all the shell bindings.
     for needed in ("clishe.sh", "clishe-bind.*", "clishe.1",
                    "./*.json", "./*.json.gz", "lessons/*.json", "providers/*.py"):
@@ -131,7 +131,7 @@ def test_the_aur_package_installs_what_pyproject_ships():
 def test_every_one_shot_command_in_usage_is_in_the_readme():
     """`clishe --help` and the README list the same commands. A new one-shot
     command added to usage() but not the README is the usual drift."""
-    readme = (ROOT / "README.md").read_text()
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
     commands = [m.group(1) for m in
                 (re.match(r"^  clishe (\S+)", line)
                  for line in _shell_help_block("usage").splitlines()) if m]
@@ -143,7 +143,7 @@ def test_every_one_shot_command_in_usage_is_in_the_readme():
 def test_every_session_command_in_help_is_in_the_readme():
     """Same for the session commands: session_help() and the README's
     session commands table must not drift apart."""
-    readme = (ROOT / "README.md").read_text()
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
     keywords = []
     for line in _shell_help_block("session_help").splitlines():
         # The description starts at two or more spaces, so keywords and
@@ -159,12 +159,12 @@ def test_every_session_command_in_help_is_in_the_readme():
 def test_specific_error_patterns_come_before_generic_ones():
     # First match wins, so "permission denied (publickey)" must be checked
     # before plain "permission denied".
-    matches = [e["match"] for e in json.loads((ROOT / "error_patterns.json").read_text())]
+    matches = [e["match"] for e in json.loads((ROOT / "error_patterns.json").read_text(encoding="utf-8"))]
     assert matches.index("permission denied (publickey)") < matches.index("permission denied")
 
 
 def test_output_guides_are_well_formed():
-    for entry in json.loads((ROOT / "output_guides.json").read_text()):
+    for entry in json.loads((ROOT / "output_guides.json").read_text(encoding="utf-8")):
         assert entry["command"] and entry["guide"]
 
 
@@ -213,7 +213,7 @@ def test_loading_a_missing_config_writes_the_defaults(tmp_path):
                             capture_output=True, text=True, cwd=str(ROOT))
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == "True"
-    written = json.loads((tmp_path / "clishe" / "config.json").read_text())
+    written = json.loads((tmp_path / "clishe" / "config.json").read_text(encoding="utf-8"))
     assert written == __import__("config").DEFAULT_CONFIG
 
 
