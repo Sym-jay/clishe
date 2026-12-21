@@ -14,6 +14,7 @@ undo does. Nothing is ever undone without the user saying yes.
     touch f        -> rm f               (only while it's still empty)
     cp a b         -> moves the copy to the Trash, or removes it
                       (only if it hasn't changed since)
+    ln -s a b      -> rm b               (only while b is still that link)
     chmod 600 f    -> chmod <old mode> f
     cd somewhere   -> cd back
     trash / gio trash / trash-put -> moved back out of the Trash
@@ -31,7 +32,7 @@ MAX_RECORDS = 10
 
 # Commands worth taking a "before" note for (clishe.sh checks this list
 # first, so other commands cost nothing).
-UNDOABLE = {"mv", "cp", "mkdir", "touch", "chmod", "cd", "rm", "trash", "trash-put",
+UNDOABLE = {"mv", "cp", "mkdir", "touch", "ln", "chmod", "cd", "rm", "trash", "trash-put",
             "gio", "apt", "apt-get", "dnf", "pacman", "zypper", "brew", "snap", "flatpak"}
 
 _REMOVE_FOR = {"apt": "sudo apt remove {}", "apt-get": "sudo apt-get remove {}",
@@ -43,9 +44,12 @@ _INSTALL_WORDS = {"install", "-S", "add", "in"}
 
 def _q(path: str) -> str:
     """A path for a command shown to the user: relative when it's inside the
-    current folder (easier to read), absolute otherwise, and quoted."""
+    current folder (easier to read), absolute otherwise, and quoted.
+    Only the folder part is resolved: if the path itself is a link, the
+    command must act on the link, never on the file it points to."""
     here = os.path.realpath(os.getcwd())
-    real = os.path.realpath(path)
+    folder, name = os.path.split(os.path.abspath(path))
+    real = os.path.join(os.path.realpath(folder), name)
     if real.startswith(here + os.sep):
         path = os.path.relpath(real, here)
     if path.startswith("-"):
@@ -85,6 +89,25 @@ def _positional(args: List[str]) -> List[str]:
         else:
             out.append(a)
     return out
+
+
+def _new_links(args: List[str], cwd: str) -> Optional[List[str]]:
+    """The paths `ln -s` is about to create, or None for hard links and the
+    options that change where the link goes (-t, -T, -r and so on)."""
+    options = [a for a in args if a.startswith("-") and a not in ("-", "--")]
+    letters = "".join("s" if o == "--symbolic" else o[1:] for o in options)
+    if "s" not in letters or set(letters) - set("sfnv"):
+        return None
+    paths = _positional(args)
+    if not paths:
+        return None
+    if len(paths) == 1:  # ln -s /some/file: the link goes here, same name
+        return [os.path.join(cwd, os.path.basename(_expand(paths, cwd)[0]))]
+    targets, dest = _expand(paths[:-1], cwd), _expand(paths[-1:], cwd)[0]
+    into_dir = os.path.isdir(dest) and not ("n" in letters and os.path.islink(dest))
+    if into_dir:
+        return [os.path.join(dest, os.path.basename(t)) for t in targets]
+    return [dest] if len(targets) == 1 else None
 
 
 def _trash_listing(home: str) -> dict:
@@ -148,6 +171,11 @@ def before(command: str, cwd: str, home: Optional[str] = None) -> Optional[dict]
         note["paths"] = created
     elif name == "touch":
         note["paths"] = [p for p in _expand(paths, cwd) if not os.path.exists(p)]
+    elif name == "ln":
+        links = _new_links(args, cwd)
+        if links is None:
+            return None
+        note["links"] = [[p, os.path.lexists(p)] for p in links]
     elif name == "chmod":
         if any(a in ("-R", "--recursive") for a in args) or len(paths) < 2:
             return None
@@ -202,6 +230,13 @@ def after(note: dict, cwd_after: str) -> Optional[dict]:
     elif kind in ("mkdir", "touch"):
         record["paths"] = [p for p in note["paths"] if os.path.exists(p)]
         if not record["paths"]:
+            return None
+    elif kind == "ln":
+        record["links"] = [[p, os.readlink(p)] for p, existed in note["links"]
+                           if not existed and os.path.islink(p)]
+        if any(existed for _, existed in note["links"]):
+            record["replaced"] = True  # ln -sf over something that was there
+        if not record["links"] and not record.get("replaced"):
             return None
     elif kind == "chmod":
         record["modes"] = note["modes"]
@@ -346,6 +381,13 @@ def plan(record: dict) -> dict:
             elif os.path.isfile(path):
                 commands.append(f"rm {_q(path)}")
         explanation = "This removes the empty file it created."
+    elif kind == "ln":
+        for path, target in record["links"]:
+            if os.path.islink(path) and os.readlink(path) == target:
+                commands.append(f"rm {_q(path)}")
+            elif os.path.lexists(path):
+                problems.append(f"{path} isn't the link it created any more")
+        explanation = "This removes only the link. What it points to isn't touched."
     elif kind == "chmod":
         for path, mode in record["modes"]:
             if os.path.exists(path):

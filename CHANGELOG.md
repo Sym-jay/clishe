@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+- `undo that` can reverse `ln -s`: it removes the link, only while it's still
+  the link that was created, and never touches what it points to.
+
+### Fixed
+- `undo that` after moving a symbolic link offered to move the file it
+  points to. It now moves the link back.
+
 ### Changed
 - Phrases with "jump to" (like "go to") and filler words such as
   "including" and "ones" now find their command: "jump to my home
