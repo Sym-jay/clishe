@@ -43,7 +43,7 @@ source "$CLISHE_SH"
 echo "=== confirm_dangerous() ==="
 
 result=$(echo "n" | confirm_dangerous ':(){ :|:& };:' 2>&1)
-if echo "$result" | grep -qi "invalid content"; then
+if grep -qi "invalid content" <<< "$result"; then
     echo "  FAIL: fork bomb check crashes with regex error"
     fail_count=$((fail_count + 1))
 else
