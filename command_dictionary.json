@@ -139,9 +139,49 @@
       "add": "stage changes for the next commit",
       "commit": "save staged changes with a message",
       "push": "upload commits to a remote repository",
-      "pull": "download and merge changes from a remote repository"
+      "pull": "download and merge changes from a remote repository",
+      "init": "start tracking this folder with git",
+      "clone": "download a project, with its whole history",
+      "log": "list past commits, newest first (press q to leave)",
+      "diff": "show the lines you've changed but not staged yet",
+      "branch": "list your branches, or make a new one if you give a name",
+      "switch": "move to another branch",
+      "checkout": "older command that does two jobs: move to another branch, or put a file back",
+      "restore": "put a file back to its last staged or committed version",
+      "stash": "put your unfinished changes aside, so you can come back to them",
+      "reset": "unstage files, or move the branch back to an earlier commit",
+      "merge": "bring another branch's commits into the one you're on",
+      "remote": "list or change the online copies this project is linked to",
+      "fetch": "download new commits without changing your files",
+      "remote add": "link this project to an online copy (a name, then its address)",
+      "remote remove": "unlink an online copy (nothing online is deleted)",
+      "stash push": "put your changes aside, with an optional note",
+      "stash pop": "bring back the changes you put aside last, and drop them from the list",
+      "stash list": "show everything you've put aside",
+      "stash drop": "delete changes you put aside",
+      "-m": "write the message here, instead of in an editor",
+      "-v": "show more detail",
+      "commit -a": "also include every changed file git already tracks",
+      "commit --amend": "replace your last commit instead of adding a new one",
+      "push -u": "remember this branch's online copy, so plain 'git push' works next time",
+      "push --force": "overwrite the online copy with yours, even if it has commits you don't",
+      "switch -c": "create the branch first, then move to it",
+      "checkout -b": "create the branch first, then move to it",
+      "branch -a": "list online branches too",
+      "branch -d": "delete a branch, only if its work is already merged",
+      "branch -D": "delete a branch, even if its work isn't merged",
+      "branch -m": "rename the branch",
+      "log -n": "how many commits to show",
+      "log --graph": "draw how the branches split and joined",
+      "--oneline": "one short line per commit",
+      "diff --staged": "show what you've staged for the next commit",
+      "restore --staged": "unstage the file, but keep your changes to it",
+      "reset --soft": "undo the commits but keep the changes, ready to commit again",
+      "reset --hard": "throw away your uncommitted changes",
+      "merge --abort": "give up on a merge that has conflicts, and go back to before it"
     },
-    "example": "git status"
+    "example": "git status",
+    "danger": "git reset --hard, git restore <file> and git checkout -- <file> throw away changes you haven't committed, with no undo. git push --force can delete other people's commits."
   },
   "grep": {
     "summary": "Searches text for lines matching a pattern.",
@@ -464,5 +504,184 @@
     },
     "example": "find . -name '*.tmp' -print0 | xargs -0 rm",
     "danger": "xargs runs the command on everything it receives. Check the list first (run the part before | on its own), especially with rm."
+  },
+  "systemctl": {
+    "summary": "Controls services: programs that run in the background, such as a web server or Bluetooth.",
+    "flags": {
+      "status": "show whether a service is running, with its latest messages",
+      "start": "start a service now",
+      "stop": "stop a service now",
+      "restart": "stop a service and start it again, e.g. after changing its settings",
+      "reload": "make a service re-read its settings without stopping",
+      "enable": "start this service whenever the computer starts",
+      "disable": "don't start this service when the computer starts",
+      "list-units": "list what's loaded and running",
+      "daemon-reload": "re-read the service files after you edit one",
+      "--now": "with enable or disable: also start or stop it right away",
+      "--user": "your own services, instead of the whole system's",
+      "--type": "only show this kind, e.g. --type=service",
+      "--failed": "only show services that failed",
+      "reboot": "restart the computer",
+      "poweroff": "turn the computer off"
+    },
+    "example": "systemctl status bluetooth",
+    "danger": "Stopping or disabling a service you don't recognise can cut your network, sound or login. Check it with 'systemctl status <service>' first."
+  },
+  "journalctl": {
+    "summary": "Shows the system's log: messages from services and Linux itself. Press 'q' to quit.",
+    "flags": {
+      "-u": "only messages from one service, e.g. -u ssh",
+      "-f": "keep showing new messages as they arrive (Ctrl-C to stop)",
+      "-n": "only the last messages; add a number, e.g. -n 50",
+      "-b": "only messages since the computer last started",
+      "-e": "jump to the newest messages",
+      "-x": "add explanations where there are some",
+      "-r": "newest messages first",
+      "-p": "only messages this serious or worse, e.g. -p err",
+      "--since": "only messages after a time, e.g. --since today",
+      "--no-pager": "print everything at once instead of page by page"
+    },
+    "example": "journalctl -u ssh -n 50"
+  },
+  "free": {
+    "summary": "Shows how much memory (RAM) is used and how much is left.",
+    "flags": {
+      "-h": "human-readable sizes (MB, GB)",
+      "-m": "show sizes in megabytes",
+      "-g": "show sizes in gigabytes",
+      "-s": "repeat every few seconds, e.g. -s 5 (Ctrl-C to stop)",
+      "-t": "add a line with the total of memory and swap"
+    },
+    "example": "free -h"
+  },
+  "lsblk": {
+    "summary": "Lists your disks and USB drives, and the partitions on them.",
+    "flags": {
+      "-f": "also show each one's file system (ext4, ntfs) and its label",
+      "-o": "choose which columns to show, e.g. -o NAME,SIZE",
+      "-a": "include empty devices",
+      "-p": "show full names, like /dev/sda1",
+      "-d": "only the disks, not their partitions"
+    },
+    "example": "lsblk -f"
+  },
+  "mount": {
+    "summary": "Makes a disk or USB drive show up as a folder. On its own, lists what's connected now.",
+    "flags": {
+      "-t": "the kind of file system, e.g. -t ext4",
+      "-o": "extra settings, e.g. -o ro for read-only",
+      "-a": "connect everything listed in /etc/fstab"
+    },
+    "example": "sudo mount /dev/sdb1 /mnt",
+    "danger": "Check the drive's name with lsblk first. Run 'sudo umount <folder>' before unplugging it, or files you just copied may be lost."
+  },
+  "crontab": {
+    "summary": "Runs commands on a schedule, e.g. a backup every night.",
+    "flags": {
+      "-l": "show your scheduled commands",
+      "-e": "edit your scheduled commands",
+      "-r": "delete all your scheduled commands",
+      "-i": "with -r: ask before deleting",
+      "-u": "another user's schedule (needs sudo)"
+    },
+    "example": "crontab -l",
+    "danger": "crontab -r deletes your whole schedule without asking, and r is right next to e on the keyboard. Keep a copy with: crontab -l > my-crontab.txt"
+  },
+  "htop": {
+    "summary": "A friendlier top: a live, colourful view of running programs, memory and CPU. Press 'q' to quit.",
+    "flags": {
+      "-u": "only show one user's programs, e.g. -u sam",
+      "-t": "show which program started which, as a tree",
+      "-d": "time between updates, in tenths of a second",
+      "-p": "only show these process IDs"
+    },
+    "example": "htop"
+  },
+  "zip": {
+    "summary": "Packs files into a .zip, which Windows and macOS can open too.",
+    "flags": {
+      "-r": "include folders and everything inside them",
+      "-e": "ask for a password to protect it (weak: don't rely on it for secrets)",
+      "-u": "only add files that are new or have changed",
+      "-d": "remove a file from the zip",
+      "-q": "don't list every file",
+      "-m": "delete the original files once they're packed",
+      "-x": "leave out files that match, e.g. -x '*.log'"
+    },
+    "example": "zip -r photos.zip photos",
+    "danger": "zip -m deletes the original files after packing them."
+  },
+  "unzip": {
+    "summary": "Unpacks a .zip file into the current folder.",
+    "flags": {
+      "-l": "only list what's inside, don't unpack",
+      "-d": "the folder to unpack into",
+      "-o": "replace existing files without asking",
+      "-n": "never replace existing files",
+      "-q": "don't list every file",
+      "-t": "check the zip isn't damaged"
+    },
+    "example": "unzip photos.zip -d photos",
+    "danger": "unzip -o replaces your existing files without asking."
+  },
+  "gzip": {
+    "summary": "Makes one file smaller. It replaces the file with a .gz version.",
+    "flags": {
+      "-k": "keep the original file too",
+      "-d": "unpack a .gz file (same as gunzip)",
+      "-r": "every file inside a folder, each packed separately",
+      "-l": "show how much space a .gz file saves",
+      "-v": "show the name and how much smaller each file got",
+      "-c": "print the result, leaving the original alone",
+      "-f": "replace an existing .gz file without asking"
+    },
+    "example": "gzip -k notes.txt"
+  },
+  "gunzip": {
+    "summary": "Unpacks a .gz file. It replaces the .gz with the unpacked file.",
+    "flags": {
+      "-k": "keep the .gz file too",
+      "-c": "print the result, leaving the .gz alone",
+      "-l": "show the packed and unpacked sizes",
+      "-t": "check the file isn't damaged",
+      "-v": "show the name of each file",
+      "-f": "replace an existing file without asking"
+    },
+    "example": "gunzip -k notes.txt.gz"
+  },
+  "xz": {
+    "summary": "Makes one file much smaller, but slowly. It replaces the file with a .xz version.",
+    "flags": {
+      "-k": "keep the original file too",
+      "-d": "unpack a .xz file",
+      "-z": "pack the file (what it does anyway)",
+      "-l": "show how much space a .xz file saves",
+      "-t": "check the file isn't damaged",
+      "-v": "show progress",
+      "-c": "print the result, leaving the original alone",
+      "-T": "how many CPU cores to use; -T0 means all of them",
+      "-f": "replace an existing file without asking"
+    },
+    "example": "xz -k backup.tar"
+  },
+  "7z": {
+    "summary": "Packs and unpacks .7z files, and opens most other kinds (zip, rar, iso).",
+    "flags": {
+      "a": "add files to an archive, creating it if needed",
+      "x": "unpack, keeping the folders",
+      "e": "unpack everything into one folder, ignoring the folders inside",
+      "l": "list what's inside",
+      "t": "check the archive isn't damaged",
+      "d": "delete files from the archive",
+      "-o": "the folder to unpack into, with no space: -ophotos",
+      "-p": "protect with a password, or give the one it needs",
+      "-y": "answer yes to every question",
+      "-mx": "how hard to compress, from -mx=0 to -mx=9 (smallest)"
+    },
+    "attached": [
+      "-o",
+      "-p"
+    ],
+    "example": "7z x photos.7z -ophotos"
   }
 }

@@ -57,6 +57,19 @@ def _base_name(command_str: str) -> str:
     return tokens[0] if tokens else ""
 
 
+def subcommand(args) -> str:
+    """The first plain word after the command: "stash" in git stash push."""
+    return next((a for a in args if not a.startswith("-")), "")
+
+
+def flag_note(entry: dict, flag: str, sub: str = "") -> str:
+    """The dictionary's note for a flag or word. A note for that subcommand
+    ("remote add") wins over the general one ("add"), since git reuses the
+    same words and letters for different things."""
+    flags = entry.get("flags") or {}
+    return flags.get(f"{sub} {flag}") or flags.get(flag, "")
+
+
 def explain_flags(command_str: str, entry: dict):
     """Match the flags/subcommands actually used in `command_str` against the
     entry's notes. Combined short flags are split, so 'tar -xzvf' explains
@@ -65,16 +78,20 @@ def explain_flags(command_str: str, entry: dict):
     Returns (known, unknown): known is a list of (flag, description), unknown
     is a list of dash-flags that aren't in the dictionary."""
     flags = entry.get("flags") or {}
+    attached = entry.get("attached") or []  # value joined on: 7z's -ophotos
     tokens = _split_args(command_str)
     while len(tokens) > 1 and tokens[0] == "sudo":
         tokens = tokens[1:]
     tokens = tokens[1:]
     known, unknown = [], []
 
+    sub = subcommand(tokens)
+
     def add(flag):
-        if flag in flags:
+        note = flag_note(entry, flag, sub)
+        if note:
             if all(flag != k for k, _ in known):
-                known.append((flag, flags[flag]))
+                known.append((flag, note))
             return True
         return False
 
@@ -83,7 +100,10 @@ def explain_flags(command_str: str, entry: dict):
             continue
         if add(tok) or add(tok.split("=", 1)[0]):
             continue
-        if tok.startswith("--"):
+        joined = next((f for f in attached if tok.startswith(f)), None)
+        if joined:
+            add(joined)
+        elif tok.startswith("--"):
             unknown.append(tok.split("=", 1)[0])
         elif tok.startswith("-") and len(tok) > 2:
             for letter in tok[1:]:

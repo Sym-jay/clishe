@@ -104,7 +104,9 @@ different local model server, etc.) can be added without touching
 `diagnose`) can grow without any code changes — just add entries following
 the existing format. Short flags are listed one per key (`"-x"`, `"-z"`) so
 combined flags like `-xzvf` can be explained letter by letter; subcommands
-(`"status"` for git) work the same way.
+(`"status"` for git) work the same way. If a word or flag means something
+else after one subcommand, add a key for the pair (`"remote add"`,
+`"branch -d"`): it wins over the plain one.
 
 ## Adding seed phrases
 
