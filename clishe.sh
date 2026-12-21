@@ -204,7 +204,7 @@ shell command. Clishe shows you the command before it runs.
   explain <command>   what does a command do? (also: "what does ls do")
   what does this mean  explain the output of the command you just ran
   fix that            explain why the last command failed, and fix it
-  undo that           reverse the last change (mv, cp, mkdir, touch, chmod, cd, Trash)
+  undo that           reverse the last change (mv, cp, mkdir, touch, ln -s, chmod, cd, Trash)
   check <command>     is it safe? what would it change? (also a script file)
   learned             list the phrases you've taught me
   teach               teach me a phrase -> command (or fix a wrong one)
@@ -655,7 +655,7 @@ undo_last() {
     done <<< "$output"
 
     if [ "$status" = "none" ] || [ -z "$status" ]; then
-        say "There's nothing (more) for me to undo. I can undo mv, cp, mkdir, touch, chmod, cd and moving files to the Trash."
+        say "There's nothing (more) for me to undo. I can undo mv, cp, mkdir, touch, ln -s, chmod, cd and moving files to the Trash."
         return
     fi
     say_cmd "The last change was: " "$original"
@@ -919,7 +919,7 @@ prepare_and_run() {
     local undo_note=""
     if [ -z "${CLISHE_UNDOING:-}" ]; then
         case "${FILLED_COMMAND%% *}" in
-            mv|cp|mkdir|touch|chmod|cd|rm|trash|trash-put|gio|sudo|brew|flatpak)
+            mv|cp|mkdir|touch|ln|chmod|cd|rm|trash|trash-put|gio|sudo|brew|flatpak)
                 undo_note=$(brain --action undo-before --command "$FILLED_COMMAND" --cwd "$PWD") ;;
         esac
     fi
