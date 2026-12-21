@@ -89,6 +89,61 @@ def test_touch_only_removes_an_empty_file(here):
     assert undo.plan(record)["status"] == "impossible"
 
 
+@pytest.mark.parametrize("command,link", [
+    ("ln -s notes.txt name", "name"),
+    ("ln -sfnv notes.txt name", "name"),
+    ("ln -s ../notes.txt sub", "sub/notes.txt"),
+    ("ln -s sub/deep.txt", "deep.txt"),
+    ("ln -s missing.txt name", "name"),
+    ("ln -s sub name", "name"),
+])
+def test_ln_removes_the_link_and_never_the_target(here, command, link):
+    (here / "notes.txt").write_text("important")
+    (here / "sub").mkdir()
+    (here / "sub" / "deep.txt").write_text("deep")
+    record = _run(command, here)
+    assert (here / link).is_symlink()
+    assert undo.plan(record)["commands"] == [f"rm {link}"]
+    _undo(record, here)
+    assert not os.path.lexists(here / link)
+    assert (here / "notes.txt").read_text() == "important"
+    assert (here / "sub" / "deep.txt").read_text() == "deep"
+
+
+def test_ln_long_option_is_understood(here):
+    # Not run: the Mac's ln only knows -s.
+    note = undo.before("ln --symbolic notes.txt name", str(here))
+    assert note["links"] == [[str(here / "name"), False]]
+
+
+def test_ln_refused_once_the_link_was_replaced(here):
+    (here / "notes.txt").write_text("important")
+    record = _run("ln -s notes.txt name", here)
+    (here / "name").unlink()
+    (here / "name").write_text("a real file now")
+    assert undo.plan(record)["status"] == "impossible"
+    (here / "name").unlink()
+    (here / "name").symlink_to("somewhere-else")
+    assert undo.plan(record)["status"] == "impossible"
+
+
+def test_ln_that_replaced_a_file_says_so(here):
+    (here / "notes.txt").write_text("important")
+    (here / "name").write_text("old")
+    result = undo.plan(_run("ln -sf notes.txt name", here))
+    assert result["status"] == "impossible"
+    assert "can't be brought back" in result["explanation"]
+
+
+def test_mv_of_a_link_moves_the_link_back_not_its_target(here):
+    (here / "notes.txt").write_text("important")
+    (here / "a").symlink_to("notes.txt")
+    record = _run("mv a b", here)
+    assert undo.plan(record)["commands"] == ["mv b a"]
+    _undo(record, here)
+    assert (here / "a").is_symlink() and (here / "notes.txt").read_text() == "important"
+
+
 def test_cp_removes_the_copy_but_not_after_changes(here):
     (here / "a.txt").write_text("hi")
     record = _run("cp a.txt b.txt", here)
@@ -158,7 +213,8 @@ def test_rm_says_it_cannot_be_undone(here):
 
 
 @pytest.mark.parametrize("command", ["ls -la", "mv a b | cat", "cp a b && ls", "sudo mv a b",
-                                     "echo hi > f.txt", ""])
+                                     "echo hi > f.txt", "", "ln a b", "ln -st dir a",
+                                     "ln -sr a b"])
 def test_not_undoable(here, command):
     assert undo.before(command, str(here)) is None
 
