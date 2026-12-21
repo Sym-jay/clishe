@@ -1,6 +1,6 @@
 pkgbase = clishe
 	pkgdesc = Plain English to shell commands for Linux beginners: offline, learn as you go, optional local AI
-	pkgver = 0.17.0
+	pkgver = 0.18.0
 	pkgrel = 1
 	url = https://github.com/Sym-jay/clishe
 	arch = any
@@ -10,7 +10,7 @@ pkgbase = clishe
 	optdepends = ollama: local AI for phrases Clishe does not know yet
 	optdepends = man-db: explain any installed command from its manual
 	optdepends = glib2: move deleted files to the Trash instead of erasing them
-	source = clishe-0.17.0.tar.gz::https://github.com/Sym-jay/clishe/archive/refs/tags/v0.17.0.tar.gz
-	sha256sums = a54e638fde31bcf48e03b92acb7b29b61cb46dd7a98a524d3637aa6623b1f0b0
+	source = clishe-0.18.0.tar.gz::https://github.com/Sym-jay/clishe/archive/refs/tags/v0.18.0.tar.gz
+	sha256sums = 4bd1a9d8fb1fa0621ceac0878bc605e52ee22fdecbdbb332fd7423c981a2c917
 
 pkgname = clishe
