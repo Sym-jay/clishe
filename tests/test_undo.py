@@ -91,7 +91,6 @@ def test_touch_only_removes_an_empty_file(here):
 
 @pytest.mark.parametrize("command,link", [
     ("ln -s notes.txt name", "name"),
-    ("ln --symbolic notes.txt name", "name"),
     ("ln -sfnv notes.txt name", "name"),
     ("ln -s ../notes.txt sub", "sub/notes.txt"),
     ("ln -s sub/deep.txt", "deep.txt"),
@@ -109,6 +108,12 @@ def test_ln_removes_the_link_and_never_the_target(here, command, link):
     assert not os.path.lexists(here / link)
     assert (here / "notes.txt").read_text() == "important"
     assert (here / "sub" / "deep.txt").read_text() == "deep"
+
+
+def test_ln_long_option_is_understood(here):
+    # Not run: the Mac's ln only knows -s.
+    note = undo.before("ln --symbolic notes.txt name", str(here))
+    assert note["links"] == [[str(here / "name"), False]]
 
 
 def test_ln_refused_once_the_link_was_replaced(here):
