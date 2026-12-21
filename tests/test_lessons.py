@@ -24,6 +24,8 @@ def test_bundled_packs_can_be_solved(name, tmp_path):
     """Run every answer, in order, in a real folder: each one must pass its
     own check. Catches a lesson nobody can finish."""
     pack = lessons.read(name)
+    if lessons.missing(pack):  # Clishe won't start it here either (no ip on macOS)
+        pytest.skip(f"{name} needs {', '.join(lessons.missing(pack))}")
     sandbox = tmp_path.resolve()
     cwd = sandbox
     for n, ex in enumerate(pack["exercises"], 1):

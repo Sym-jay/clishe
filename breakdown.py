@@ -17,7 +17,7 @@ import re
 import shlex
 from typing import List, Optional, Tuple
 
-from knowledge import _COMMAND_DICT
+from knowledge import _COMMAND_DICT, flag_note, subcommand
 
 MAX_PARTS = 7
 MAX_LABEL = 56
@@ -59,16 +59,15 @@ def _manual(name: str) -> str:
     return read_manual(name)[0]
 
 
-def _letters(name: str, flag: str) -> List[Tuple[str, str]]:
+def _letters(name: str, flag: str, sub: str = "") -> List[Tuple[str, str]]:
     """-xzvf -> [("x", "extract an archive"), ("z", ...), ...], or [] if any
     letter has no label."""
-    letters = [(c, _flag_label(name, f"-{c}")) for c in flag[1:]]
+    letters = [(c, _flag_label(name, f"-{c}", sub)) for c in flag[1:]]
     return letters if all(label for _, label in letters) else []
 
 
-def _flag_label(name: str, flag: str) -> str:
-    entry = _COMMAND_DICT.get(name) or {}
-    known = (entry.get("flags") or {}).get(flag)
+def _flag_label(name: str, flag: str, sub: str = "") -> str:
+    known = flag_note(_COMMAND_DICT.get(name) or {}, flag, sub)
     if known:
         return _short(known)
     text = _manual(name)
@@ -95,7 +94,7 @@ def _command_label(name: str) -> str:
     return _short(entry.get("summary", ""))
 
 
-def _value_label(name: str, flag: str, value: str) -> str:
+def _value_label(name: str, flag: str, value: str, sub: str = "") -> str:
     """Labels for an option together with its value (find -size +100M)."""
     plain = value.strip("'\"")
     if name == "find":
@@ -110,7 +109,7 @@ def _value_label(name: str, flag: str, value: str) -> str:
             return f"changed in the last {plain[1:]} {unit}"
     if flag in ("-n", "--lines") and plain.isdigit():
         return f"{plain} lines"
-    return _flag_label(name, flag)
+    return _flag_label(name, flag, sub)
 
 
 def _positional_label(token: str) -> str:
@@ -126,11 +125,10 @@ def _positional_label(token: str) -> str:
     return ""
 
 
-def _word_label(name: str, token: str) -> str:
+def _word_label(name: str, token: str, sub: str = "") -> str:
     """A plain word after the command: a subcommand the dictionary knows
     ("apt install", "git status"), else a path or value."""
-    entry = _COMMAND_DICT.get(name) or {}
-    known = (entry.get("flags") or {}).get(token)
+    known = flag_note(_COMMAND_DICT.get(name) or {}, token, sub)
     if known:
         return _short(known)
     return _positional_label(token) or _path_label(token)
@@ -171,29 +169,30 @@ def split_parts(command: str) -> Optional[List[Tuple[str, str]]]:
     name = os.path.basename(words[0])
     parts.append((words[0], _command_label(name)))
 
+    sub = subcommand(words[1:])
     i = 1
     while i < len(words):
         tok = words[i]
         nxt = words[i + 1] if i + 1 < len(words) else None
         if tok.startswith("-") and len(tok) > 1 and tok not in ("--",):
             word_option = (tok.startswith("--") or len(tok) == 2
-                           or bool(_flag_label(name, tok)))
+                           or bool(_flag_label(name, tok, sub)))
             takes_value = nxt is not None and (
                 not nxt.startswith("-") or _NUMBER.match(nxt)) and (
                 (word_option and not tok.startswith("--") and len(tok) > 2)
                 or (tok in ("-n", "--lines") and nxt.isdigit()))
             if takes_value:
-                parts.append((f"{tok} {nxt}", _value_label(name, tok, nxt)))
+                parts.append((f"{tok} {nxt}", _value_label(name, tok, nxt, sub)))
                 i += 2
                 continue
             if word_option:
-                parts.append((tok, _flag_label(name, tok)))
+                parts.append((tok, _flag_label(name, tok, sub)))
             else:
                 # Short options written together (-xzvf): one line per letter.
-                letters = _letters(name, tok)
+                letters = _letters(name, tok, sub)
                 parts.append((tok, [f"-{c}  {label}" for c, label in letters] or ""))
         else:
-            parts.append((tok, _word_label(name, tok)))
+            parts.append((tok, _word_label(name, tok, sub)))
         i += 1
     return parts
 

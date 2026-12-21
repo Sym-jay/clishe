@@ -3,6 +3,17 @@
 ## Unreleased
 
 ### Added
+- A networking lesson (`clishe practice network`, Linux only): your
+  addresses, `ping`, looking up a name, listening ports and a website's
+  headers.
+- `explain` and the labelled breakdown know 13 more commands offline:
+  `systemctl`, `journalctl`, `free`, `lsblk`, `mount`, `crontab`, `htop`,
+  `zip`, `unzip`, `gzip`, `gunzip`, `xz` and `7z`.
+- `explain git` knows 13 more subcommands and their common flags, and
+  explains a word by the subcommand it follows: `git remote add` no longer
+  says that `add` stages changes.
+- Hints for 16 more error messages, such as `Killed`, `No route to host`,
+  `Could not get lock` and git merge conflicts.
 - `undo that` can reverse `ln -s`: it removes the link, only while it's still
   the link that was created, and never touches what it points to.
 

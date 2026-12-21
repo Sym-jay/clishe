@@ -162,6 +162,27 @@ def test_format_explanation_without_flags_lists_common_ones():
 # ---------- programs that aren't installed ----------
 
 import pytest  # noqa: E402
+@pytest.mark.parametrize("command,expected", [
+    ("git add .", {"add": "stage"}),
+    ("git remote add origin https://example.com/x.git", {"remote": "online copies", "add": "link this project"}),
+    ("git stash push -m wip", {"push": "aside", "-m": "message"}),
+    ("git push -u origin main", {"push": "upload", "-u": "remember"}),
+    ("git switch -c new", {"switch": "another branch", "-c": "create the branch"}),
+    ("git commit -am fix", {"-a": "already tracks", "-m": "message"}),
+    ("git branch -m new", {"-m": "rename"}),
+    ("git reset --hard HEAD~1", {"--hard": "throw away"}),
+    ("7z x a.7z -ophotos", {"x": "keeping the folders", "-o": "unpack into"}),
+    ("sudo systemctl enable --now ssh", {"enable": "computer starts", "--now": "right away"}),
+])
+def test_notes_fit_the_subcommand(command, expected):
+    known, unknown = explain_flags(command, lookup_command(command))
+    assert unknown == []
+    notes = dict(known)
+    for flag, words in expected.items():
+        assert words in notes[flag], (flag, notes)
+    assert set(notes) <= set(expected) | {command.split()[1]}
+
+
 from knowledge import missing_program_hint, output_guide  # noqa: E402
 
 
@@ -209,6 +230,24 @@ def test_command_not_found_names_the_program():
     ("! [rejected] main -> main (non-fast-forward)", "git pull"),
     ("! [rejected] main -> main (fetch first)", "git pull"),
     ("fatal: refusing to merge unrelated histories", "--allow-unrelated-histories"),
+    ("ping: exampel.invalid: Name or service not known", "spelling"),
+    ("ssh: connect to host 10.0.0.9 port 22: No route to host", "can't be reached"),
+    ("Host key verification failed.", "ssh-keygen -R"),
+    ("ssl.SSLCertVerificationError: certificate verify failed: certificate has expired", "date"),
+    ("bash: line 1:  4242 Killed                  python3 big.py", "ran out of memory"),
+    ("bash: fork: Cannot allocate memory", "out of memory"),
+    ("OSError: [Errno 24] Too many open files: 'a.txt'", "ulimit -n"),
+    ("rm: cannot remove 'mnt': Device or resource busy", "still using"),
+    ("cat: write error: Broken pipe", "harmless"),
+    ("cp: error writing 'b.iso': Disk quota exceeded", "allowed"),
+    # These three also contain text an older, more general hint matches
+    ("bash: ./app: cannot execute binary file: Exec format error", "uname -m"),
+    ("bash: ./s.sh: /bin/bash^M: bad interpreter: No such file or directory", "saved on Windows"),
+    ("E: Could not get lock /var/lib/dpkg/lock-frontend. It is held by process 91 (apt)", "still running"),
+    ("E: Package 'foo' has no installation candidate", "apt search"),
+    ("CONFLICT (content): Merge conflict in a.txt", "git merge --abort"),
+    ("You are in 'detached HEAD' state.", "git switch"),
+    ("cat: skilled.txt: No such file or directory", "doesn't exist"),
     # npm's text also contains "permission denied", so the npm hint must win
     ("npm ERR! code EACCES\nnpm ERR! Error: EACCES: permission denied, mkdir '/usr/lib/node_modules'", "npm config set prefix"),
     ("npm error code EACCES\nnpm error Error: EACCES: permission denied, mkdir '/usr/lib/node_modules'", "npm config set prefix"),

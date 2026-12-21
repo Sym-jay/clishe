@@ -8,12 +8,20 @@
     "hint": "Your system's Python is managed by your distro, so pip won't install into it. Make a virtual environment instead: 'python3 -m venv .venv', then '. .venv/bin/activate', then pip install again. For command-line apps, 'pipx install <name>' also works."
   },
   {
+    "match": "could not get lock",
+    "hint": "Another install or update is still running, often automatic updates in the background. Wait a few minutes and try again. Don't delete the lock file: that can break your packages."
+  },
+  {
     "match": "could not open lock file",
     "hint": "Installing or updating software needs admin rights. Put sudo in front, e.g. 'sudo apt install <name>'."
   },
   {
     "match": "are you root?",
     "hint": "This needs admin rights. Put sudo in front of the command."
+  },
+  {
+    "match": "has no installation candidate",
+    "hint": "apt knows that name but has nothing to install for your system. Run 'sudo apt update' and try again, or look for a different name with 'apt search <name>'."
   },
   {
     "match": "unable to locate package",
@@ -28,8 +36,24 @@
     "hint": "Your account isn't allowed to use sudo. Ask whoever manages this computer for admin rights."
   },
   {
+    "match": "conflict (content)",
+    "hint": "Two changes touch the same lines, so git needs you to choose. Open the files 'git status' lists, keep the lines you want and remove the <<<<<<<, ======= and >>>>>>> markers, then 'git add <file>' and 'git commit'. To go back to before the merge: 'git merge --abort'."
+  },
+  {
+    "match": "detached head",
+    "hint": "You're looking at an old commit, not a branch, so new commits here are easy to lose. Go back with 'git switch <branch>', or keep your work by making a branch here: 'git switch -c <new branch>'."
+  },
+  {
     "match": "not a git repository",
     "hint": "This folder isn't a git project. cd into your project folder first, or run 'git init' to start one here."
+  },
+  {
+    "match": "host key verification failed",
+    "hint": "Your computer doesn't trust this server's identity. If it's your first time connecting, try again and type yes when asked. If it worked before, the server may have been reinstalled, or someone may be pretending to be it: check with whoever runs it, and only then remove the old identity with 'ssh-keygen -R <server>'."
+  },
+  {
+    "match": "certificate verify failed",
+    "hint": "The website's security certificate couldn't be checked, so the connection may not be safe. Check your computer's date is right with 'date', since a wrong clock causes this too. Avoid turning the check off."
   },
   {
     "match": "could not resolve host",
@@ -38,6 +62,14 @@
   {
     "match": "temporary failure in name resolution",
     "hint": "Couldn't look up that address, which usually means no internet connection. Check your Wi-Fi or network, then try 'ping -c 3 google.com'."
+  },
+  {
+    "match": "name or service not known",
+    "hint": "That computer or website name couldn't be found. Check the spelling, then your internet connection with 'ping -c 3 google.com'."
+  },
+  {
+    "match": "no route to host",
+    "hint": "The other computer can't be reached on the network. Check it's on and the address is right, or try 'ping <address>'."
   },
   {
     "match": "network is unreachable",
@@ -50,6 +82,14 @@
   {
     "match": "npm error code eacces",
     "hint": "npm couldn't write to a folder it needs, usually a system-wide folder that belongs to admin. Don't use sudo for npm. Instead, run 'mkdir -p ~/.npm-global' then 'npm config set prefix ~/.npm-global', and add 'export PATH=~/.npm-global/bin:$PATH' to your shell profile (~/.bashrc)."
+  },
+  {
+    "match": "bad interpreter",
+    "hint": "The first line of this script names a program that can't be used. If you see ^M in the error, the file was saved on Windows: type 'fix that' to repair it. Otherwise, check that line with 'head -n 1 <file>'."
+  },
+  {
+    "match": "exec format error",
+    "hint": "This program was made for a different kind of computer, e.g. ARM instead of x86. See yours with 'uname -m' and the program's with 'file <file>', then download the matching version. If it's a script, its first line may be missing, e.g. #!/bin/bash."
   },
   {
     "match": "permission denied",
@@ -108,6 +148,22 @@
     "hint": "Nothing is listening on the address/port you tried to connect to. Confirm the target service is running and the address/port are correct."
   },
   {
+    "match": "disk quota exceeded",
+    "hint": "You've used all the space your account is allowed here, even if the disk itself isn't full. Find what's big with 'du -sh * | sort -h', then delete or move what you don't need."
+  },
+  {
+    "match": "cannot allocate memory",
+    "hint": "Your computer has run out of memory (RAM). Close programs you don't need, see what's using it with 'free -h' and 'top', then try again."
+  },
+  {
+    "match": "too many open files",
+    "hint": "This program has more files open than it's allowed. Close it and start it again. 'ulimit -n' shows the limit."
+  },
+  {
+    "match": "device or resource busy",
+    "hint": "Something is still using that disk or file. Close programs that have it open, and cd out of that folder, then try again. 'lsof <path>' shows what's using it."
+  },
+  {
     "match": "no space left on device",
     "hint": "Your disk is full. Run 'df -h' to see usage, and 'du -sh *' in a directory to find what's taking up space."
   },
@@ -134,5 +190,13 @@
   {
     "match": "refusing to merge unrelated histories",
     "hint": "The two branches don't share any history, usually because they were started separately. If you're sure they belong together, run 'git pull --allow-unrelated-histories' once. Otherwise, check you're in the right folder."
+  },
+  {
+    "match": "broken pipe",
+    "hint": "The other end stopped listening before this command finished. With a pipe (|) that's usually harmless. With ssh, it means the connection dropped: connect again."
+  },
+  {
+    "match": "killed",
+    "hint": "Something stopped this program. If you didn't do it yourself, your computer probably ran out of memory. Check with 'free -h', close programs you don't need, and try again."
   }
 ]

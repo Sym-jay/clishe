@@ -161,6 +161,7 @@ def test_specific_error_patterns_come_before_generic_ones():
     # before plain "permission denied".
     matches = [e["match"] for e in json.loads((ROOT / "error_patterns.json").read_text(encoding="utf-8"))]
     assert matches.index("permission denied (publickey)") < matches.index("permission denied")
+    assert matches[-1] == "killed"  # an everyday word: anything else should win
 
 
 def test_output_guides_are_well_formed():
